@@ -56,7 +56,7 @@ export default function WriteReviewSection({
 
   if (submitted) {
     return (
-      <p className="rounded-md border border-green-200 bg-green-50 p-4 text-sm text-green-700">
+      <p className="rounded-md border border-[var(--green-07)] bg-[var(--green-09)] p-4 [font:var(--t-body-default-regular)] text-[var(--green-03)]">
         Thanks — your review has been posted.
       </p>
     );
@@ -67,17 +67,17 @@ export default function WriteReviewSection({
       <button
         type="button"
         onClick={handleClick}
-        className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        className="rounded-md border border-[var(--border-default)] px-4 py-2 [font:var(--t-action-s-bold)] text-[var(--text-default)] hover:bg-[var(--bg-pressed)]"
       >
         Write a Review
       </button>
 
       {showGateMessage && (
-        <p className="mt-3 text-sm text-gray-500">
+        <p className="mt-3 [font:var(--t-body-default-regular)] text-[var(--text-hint)]">
           Only customers who&apos;ve purchased this item can leave a review.{" "}
           <Link
             href={productHref ?? `/products/${productId}`}
-            className="font-medium text-black underline"
+            className="text-[var(--color-primary)] underline"
           >
             Shop this item
           </Link>
@@ -87,10 +87,10 @@ export default function WriteReviewSection({
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="mt-4 space-y-3 rounded-md border border-gray-200 p-4"
+          className="mt-4 space-y-3 rounded-md border border-[var(--border-default)] p-4"
         >
           <div>
-            <p className="mb-1 text-xs font-medium text-gray-500">Your rating</p>
+            <p className="mb-1 [font:var(--t-label-xs-medium)] text-[var(--text-hint)]">Your rating</p>
             <div className="flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -105,8 +105,8 @@ export default function WriteReviewSection({
                     size={22}
                     className={
                       (hoverRating || rating) >= star
-                        ? "fill-current text-yellow-400"
-                        : "text-gray-300"
+                        ? "fill-current text-[var(--color-primary)]"
+                        : "text-[var(--text-disable)]"
                     }
                   />
                 </button>
@@ -119,13 +119,13 @@ export default function WriteReviewSection({
               onChange={(event) => setComment(event.target.value)}
               placeholder="Share your thoughts about this product"
               rows={3}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+              className="w-full rounded-md border border-[var(--border-default)] px-3 py-2 [font:var(--t-body-default-regular)] focus:border-[var(--color-primary)] focus:outline-none"
             />
           </div>
           <button
             type="submit"
             disabled={rating === 0 || !comment.trim()}
-            className="rounded-md bg-black px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-300"
+            className="rounded-md bg-[var(--color-primary)] px-4 py-2 [font:var(--t-action-s-bold)] text-white hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:bg-[var(--bg-disable)]"
           >
             Submit Review
           </button>

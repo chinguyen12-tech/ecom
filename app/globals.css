@@ -1,19 +1,118 @@
 @import "tailwindcss";
 
+/* =========================================================================
+   Design tokens — adapted from the imported MoMo design system
+   (colors_and_type.css). SF Pro Text itself isn't bundled here (Apple's font
+   license restricts shipping it on non-Apple platforms); `-apple-system`
+   already renders real San Francisco on Apple devices, so the fallback stack
+   below reproduces the same look there and a very close one everywhere else.
+   ========================================================================= */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Page background is white (--bg-surface) rather than MoMo's default
+     iOS-grouped gray (--bg-default) — flat gray read as low-contrast/hard to
+     see, so white was chosen as the site's base with cards distinguished by
+     shadow/radius alone. --bg-default stays available for the small,
+     deliberate gray tints elsewhere (hover states, table header rows, info
+     callouts) that still want a subtle contrast off pure white. */
+  --foreground: var(--black-17);
+
+  /* ----- Neutrals ----- */
+  --black-01: #ffffff;
+  --black-02: #f9f9f9;
+  --black-03: #f0f0f0;
+  --black-04: #e8e8e8;
+  --black-08: #c6c6c6;
+  --black-12: #727272;
+  --black-15: #484848;
+  --black-17: #303233;
+
+  /* ----- Brand pink ----- */
+  --pink-02: #d42a87;
+  --pink-03: #eb2f96;
+  --pink-09: #fdeaf4;
+  --pink-10: #fef4fa;
+
+  /* ----- Semantic ----- */
+  --color-primary: var(--pink-03);
+  --color-primary-hover: var(--pink-02);
+  --bg-default: #f2f2f6;
+  --bg-surface: var(--black-01);
+  --bg-tonal: var(--pink-09);
+  --text-default: var(--black-17);
+  --text-secondary: var(--black-15);
+  --text-hint: var(--black-12);
+  --text-disable: var(--black-08);
+  --border-default: var(--black-04);
+  --bg-pressed: #dfdfe6;
+  --bg-disable: #ebebf2;
+
+  /* ----- Status colors ----- */
+  --red-03: #ff264f;
+  --red-07: #ffaabd;
+  --red-08: #ffd5de;
+  --red-09: #ffeaef;
+  --green-03: #34c759;
+  --green-07: #aee9bd;
+  --green-08: #d6f4de;
+  --green-09: #eaf9ee;
+  --orange-03: #ff5722;
+  --orange-08: #ffe0d8;
+  --blue-03: #007aff;
+  --blue-08: #cce4ff;
+
+  /* ----- Radius ----- */
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* ----- Shadow ----- */
+  --shadow-light: 0 2px 10px rgba(48, 50, 51, 0.07);
+
+  /* ----- Motion ----- */
+  --ease-standard: cubic-bezier(0.20833, 0.82, 0.25, 1);
+
+  /* ----- Font ----- */
+  --font-base: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif;
+  --font-display: var(--font-base);
+
+  /* ----- Typography scale (1:1 with the MoMo design system's type tokens;
+     `weight size/line-height family` shorthand, consumed via Tailwind's
+     arbitrary-property syntax as e.g. `[font:var(--t-header-default-bold)]`) ----- */
+  --t-headline-l-bold: 700 28px/40px var(--font-base);
+  --t-headline-default-bold: 700 24px/34px var(--font-base);
+  --t-header-m-bold: 700 18px/26px var(--font-base);
+  --t-header-default-bold: 700 16px/22px var(--font-base);
+  --t-header-s-semibold: 600 14px/20px var(--font-base);
+  --t-header-xs-semibold: 600 12px/18px var(--font-base);
+  --t-body-default-regular: 400 14px/20px var(--font-base);
+  --t-paragraph-default: 400 15px/22px var(--font-base);
+  --t-description-default-regular: 400 12px/18px var(--font-base);
+  --t-description-xs-regular: 400 10px/14px var(--font-base);
+  --t-label-default-medium: 500 14px/20px var(--font-base);
+  --t-label-s-medium: 500 12px/18px var(--font-base);
+  --t-label-xs-medium: 500 10px/14px var(--font-base);
+  --t-action-default-bold: 700 16px/22px var(--font-base);
+  --t-action-s-bold: 700 14px/20px var(--font-base);
+  --t-action-xs-bold: 700 12px/18px var(--font-base);
+  --t-action-xxs-bold: 700 10px/14px var(--font-base);
+  --t-headline-xl: 600 36px/44px var(--font-display);
+  --t-headline-l: 600 32px/36px var(--font-display);
+  --t-headline-default: 600 28px/34px var(--font-display);
+  --t-title-default: 700 20px/28px var(--font-base);
 }
 
 @theme inline {
-  --color-background: var(--background);
+  --color-background: var(--bg-surface);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-base);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--background);
+  background: var(--bg-surface);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-base);
 }

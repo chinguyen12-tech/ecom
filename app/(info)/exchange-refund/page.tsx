@@ -27,18 +27,18 @@ export default function ExchangeRefundPage() {
       title="Exchange & Refund"
       description="Everything you need to know about returning or exchanging an order."
     >
-      <div className="space-y-10 text-sm leading-6 text-gray-700">
+      <div className="space-y-10 [font:var(--t-body-default-regular)] text-[var(--text-default)]">
         <section>
-          <h2 className="text-lg font-semibold text-gray-900">30-Day Return Window</h2>
+          <h2 className="[font:var(--t-header-m-bold)] text-[var(--text-default)]">30-Day Return Window</h2>
           <p className="mt-2">
             We want you to love what you ordered. If something isn&apos;t right, you can request a
-            return or exchange within <strong className="font-semibold text-gray-900">30 days</strong>{" "}
+            return or exchange within <strong className="[font:var(--t-label-default-medium)] text-[var(--text-default)]">30 days</strong>{" "}
             of the delivery date for a full refund or a free replacement.
           </p>
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900">Return Conditions</h2>
+          <h2 className="[font:var(--t-header-m-bold)] text-[var(--text-default)]">Return Conditions</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>Item is unused, unworn, and in its original condition.</li>
             <li>All original tags and labels are still attached.</li>
@@ -52,11 +52,11 @@ export default function ExchangeRefundPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900">How to Start a Return</h2>
+          <h2 className="[font:var(--t-header-m-bold)] text-[var(--text-default)]">How to Start a Return</h2>
           <ol className="mt-2 list-decimal space-y-1 pl-5">
             <li>
               Go to{" "}
-              <Link href="/profile/orders" className="text-gray-900 underline hover:text-black">
+              <Link href="/profile/orders" className="text-[var(--text-default)] underline hover:text-[var(--color-primary)]">
                 My Orders
               </Link>{" "}
               and select the item you&apos;d like to return.
@@ -71,7 +71,7 @@ export default function ExchangeRefundPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900">Refund Processing Flow</h2>
+          <h2 className="[font:var(--t-header-m-bold)] text-[var(--text-default)]">Refund Processing Flow</h2>
           <p className="mt-2">
             The diagram below shows exactly how a return moves from request to resolution.
           </p>
@@ -81,11 +81,11 @@ export default function ExchangeRefundPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900">Need Help?</h2>
+          <h2 className="[font:var(--t-header-m-bold)] text-[var(--text-default)]">Need Help?</h2>
           <p className="mt-2">
             If your return doesn&apos;t meet the conditions above, or you have questions about an
             existing request, our{" "}
-            <Link href="/contact" className="text-gray-900 underline hover:text-black">
+            <Link href="/contact" className="text-[var(--text-default)] underline hover:text-[var(--color-primary)]">
               Customer Service team
             </Link>{" "}
             is happy to help.

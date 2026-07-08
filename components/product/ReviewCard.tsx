@@ -9,13 +9,13 @@ export interface ReviewCardProps {
 
 export default function ReviewCard({ authorName, rating, comment, createdAt }: ReviewCardProps) {
   return (
-    <article className="space-y-2 border-b border-gray-200 py-4">
+    <article className="space-y-2 border-b border-[var(--border-default)] py-4">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">{authorName}</span>
-        <span className="text-xs text-gray-400">{createdAt}</span>
+        <span className="[font:var(--t-description-default-regular)]">{authorName}</span>
+        <span className="[font:var(--t-description-default-regular)] text-[var(--text-hint)]">{createdAt}</span>
       </div>
       <Rating value={rating} />
-      <p className="text-sm text-gray-600">{comment}</p>
+      <p className="[font:var(--t-body-default-regular)] text-[var(--text-secondary)]">{comment}</p>
     </article>
   );
 }

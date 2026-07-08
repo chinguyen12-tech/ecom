@@ -24,12 +24,12 @@ const defaultColorByStatus: Record<OrderTimelineStatus, OrderTimelineColor> = {
 };
 
 const colorStyles: Record<OrderTimelineColor, { dot: string; ring: string }> = {
-  gray: { dot: "bg-gray-200 text-gray-400", ring: "ring-gray-100" },
-  black: { dot: "bg-black text-white", ring: "ring-gray-200" },
-  blue: { dot: "bg-blue-500 text-white", ring: "ring-blue-100" },
-  green: { dot: "bg-green-500 text-white", ring: "ring-green-100" },
-  amber: { dot: "bg-amber-500 text-white", ring: "ring-amber-100" },
-  red: { dot: "bg-red-500 text-white", ring: "ring-red-100" },
+  gray: { dot: "bg-[var(--black-04)] text-[var(--text-hint)]", ring: "ring-[var(--border-default)]" },
+  black: { dot: "bg-[var(--color-primary)] text-white", ring: "ring-[var(--border-default)]" },
+  blue: { dot: "bg-[var(--blue-03)] text-white", ring: "ring-[var(--blue-08)]" },
+  green: { dot: "bg-[var(--green-03)] text-white", ring: "ring-[var(--green-08)]" },
+  amber: { dot: "bg-[var(--orange-03)] text-white", ring: "ring-[var(--orange-08)]" },
+  red: { dot: "bg-[var(--red-03)] text-white", ring: "ring-[var(--red-08)]" },
 };
 
 export default function OrderTimeline({ events }: OrderTimelineProps) {
@@ -47,7 +47,7 @@ export default function OrderTimeline({ events }: OrderTimelineProps) {
               <span
                 aria-hidden="true"
                 className={`absolute left-4 top-8 h-[calc(100%-2rem)] w-0.5 -translate-x-1/2 ${
-                  event.status === "upcoming" ? "bg-gray-200" : "bg-gray-300"
+                  event.status === "upcoming" ? "bg-[var(--black-04)]" : "bg-[var(--bg-disable)]"
                 }`}
               />
             )}
@@ -59,16 +59,16 @@ export default function OrderTimeline({ events }: OrderTimelineProps) {
             <div className="flex-1 pt-1">
               <div className="flex items-center justify-between gap-2">
                 <p
-                  className={`text-sm font-semibold ${
-                    event.status === "upcoming" ? "text-gray-400" : "text-gray-900"
+                  className={`[font:var(--t-label-default-medium)] ${
+                    event.status === "upcoming" ? "text-[var(--text-hint)]" : "text-[var(--text-default)]"
                   }`}
                 >
                   {event.label}
                 </p>
-                {event.date && <time className="shrink-0 text-xs text-gray-400">{event.date}</time>}
+                {event.date && <time className="shrink-0 [font:var(--t-description-default-regular)] text-[var(--text-hint)]">{event.date}</time>}
               </div>
               {event.description && (
-                <p className="mt-0.5 text-xs text-gray-500">{event.description}</p>
+                <p className="mt-0.5 [font:var(--t-description-default-regular)] text-[var(--text-hint)]">{event.description}</p>
               )}
             </div>
           </li>

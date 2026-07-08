@@ -54,7 +54,7 @@ export default function MermaidDiagram({ chart, className = "" }: MermaidDiagram
 
   if (error) {
     return (
-      <p className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+      <p className="rounded-md border border-[var(--red-07)] bg-[var(--red-09)] p-4 text-sm text-[var(--red-03)]">
         Couldn&apos;t render diagram: {error}
       </p>
     );
@@ -65,7 +65,7 @@ export default function MermaidDiagram({ chart, className = "" }: MermaidDiagram
       ref={containerRef}
       role="img"
       aria-label="Diagram"
-      className={`w-full overflow-x-auto rounded-lg border border-gray-200 bg-gray-50 p-4 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full ${className}`}
+      className={`w-full overflow-x-auto rounded-lg border border-[var(--border-default)] bg-[var(--bg-default)] p-4 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full ${className}`}
     />
   );
 }

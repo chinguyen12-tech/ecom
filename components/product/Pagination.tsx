@@ -35,8 +35,8 @@ export default function Pagination({ currentPage, totalPages, basePath = "" }: P
         aria-label="Previous page"
         aria-disabled={isFirstPage}
         tabIndex={isFirstPage ? -1 : undefined}
-        className={`flex h-8 w-8 items-center justify-center rounded-md text-gray-500 ${
-          isFirstPage ? "pointer-events-none opacity-40" : "hover:bg-gray-100"
+        className={`flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-hint)] ${
+          isFirstPage ? "pointer-events-none opacity-40" : "hover:bg-[var(--bg-pressed)]"
         }`}
       >
         <ChevronLeft size={16} />
@@ -44,7 +44,7 @@ export default function Pagination({ currentPage, totalPages, basePath = "" }: P
 
       {pages.map((page, index) =>
         page === "..." ? (
-          <span key={`ellipsis-${index}`} className="px-2 text-sm text-gray-400">
+          <span key={`ellipsis-${index}`} className="px-2 [font:var(--t-description-default-regular)] text-[var(--text-hint)]">
             …
           </span>
         ) : (
@@ -52,8 +52,8 @@ export default function Pagination({ currentPage, totalPages, basePath = "" }: P
             key={page}
             href={`${basePath}?page=${page}`}
             aria-current={page === currentPage ? "page" : undefined}
-            className={`flex h-8 w-8 items-center justify-center rounded-md text-sm ${
-              page === currentPage ? "bg-black text-white" : "text-gray-700 hover:bg-gray-100"
+            className={`flex h-8 w-8 items-center justify-center rounded-md [font:var(--t-action-s-bold)] ${
+              page === currentPage ? "bg-[var(--color-primary)] text-white" : "text-[var(--text-default)] hover:bg-[var(--bg-pressed)]"
             }`}
           >
             {page}
@@ -66,8 +66,8 @@ export default function Pagination({ currentPage, totalPages, basePath = "" }: P
         aria-label="Next page"
         aria-disabled={isLastPage}
         tabIndex={isLastPage ? -1 : undefined}
-        className={`flex h-8 w-8 items-center justify-center rounded-md text-gray-500 ${
-          isLastPage ? "pointer-events-none opacity-40" : "hover:bg-gray-100"
+        className={`flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-hint)] ${
+          isLastPage ? "pointer-events-none opacity-40" : "hover:bg-[var(--bg-pressed)]"
         }`}
       >
         <ChevronRight size={16} />

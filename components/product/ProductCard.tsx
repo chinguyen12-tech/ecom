@@ -7,24 +7,24 @@ import Rating from "./Rating";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { useAuth } from "@/context/AuthContext";
-import { useReviews } from "@/context/ReviewsContext";
 import { formatVND } from "@/lib/format";
-import type { Product } from "@/lib/mockData";
+import type { Product } from "@/lib/data/products";
 
 // Derived from Product (not a hand-duplicated interface) so this component's
 // contract can never silently drift from the data shape it's fed from —
 // renaming or retyping a field in Product surfaces here as a type error
-// instead of a subtle runtime mismatch. Rating/reviewCount are intentionally
-// excluded: the card computes those itself from actual submitted reviews (see
-// below) so it can never disagree with the product detail page's numbers.
+// instead of a subtle runtime mismatch. rating/reviewCount come straight
+// from the caller's already-fetched Product (joined live from the
+// products_with_ratings view), so every card and the detail page always
+// agree without the card needing to fetch anything itself.
 export type ProductCardProps = Pick<
   Product,
-  "id" | "name" | "price" | "originalPrice" | "imageUrl" | "badge" | "inStock"
+  "id" | "name" | "price" | "originalPrice" | "imageUrl" | "badge" | "inStock" | "rating" | "reviewCount"
 >;
 
 const badgeStyles: Record<NonNullable<ProductCardProps["badge"]>, string> = {
-  sale: "bg-red-500 text-white",
-  new: "bg-black text-white",
+  sale: "bg-[var(--red-03)] text-white",
+  new: "bg-[var(--color-primary)] text-white",
 };
 
 export default function ProductCard({
@@ -35,13 +35,13 @@ export default function ProductCard({
   imageUrl,
   badge,
   inStock = true,
+  rating,
+  reviewCount,
 }: ProductCardProps) {
   const { addItem, openCart } = useCart();
   const { isWishlisted, toggleItem } = useWishlist();
   const { isLoggedIn, requestAuth } = useAuth();
-  const { getRatingSummary } = useReviews();
   const wishlisted = isWishlisted(id);
-  const { rating, reviewCount } = getRatingSummary(id);
 
   const discountPercent =
     originalPrice && originalPrice > price
@@ -66,10 +66,10 @@ export default function ProductCard({
   }
 
   return (
-    <div className="group relative rounded-lg border border-gray-200 p-3">
+    <div className="group relative overflow-hidden rounded-2xl bg-[var(--bg-surface)] shadow-[var(--shadow-light)]">
       {badge && (
         <span
-          className={`absolute left-5 top-5 z-10 rounded px-2 py-1 text-xs font-semibold uppercase ${badgeStyles[badge]}`}
+          className={`absolute left-3 top-3 z-10 rounded px-2 py-1 [font:var(--t-action-xxs-bold)] uppercase ${badgeStyles[badge]}`}
         >
           {badge}
         </span>
@@ -80,13 +80,13 @@ export default function ProductCard({
         onClick={handleToggleWishlist}
         aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
         aria-pressed={wishlisted}
-        className="absolute right-5 top-5 z-10 rounded-full bg-white/90 p-1.5 text-gray-500 shadow-sm hover:text-red-500"
+        className="absolute right-3 top-3 z-10 rounded-full bg-[var(--bg-surface)]/90 p-1.5 text-[var(--text-hint)] shadow-sm hover:text-[var(--red-03)]"
       >
-        <Heart size={16} className={wishlisted ? "fill-current text-red-500" : ""} />
+        <Heart size={16} className={wishlisted ? "fill-current text-[var(--red-03)]" : ""} />
       </button>
 
       <Link href={`/products/${id}`} className="block">
-        <div className="relative mb-3 aspect-square w-full overflow-hidden rounded-md bg-gray-100">
+        <div className="relative aspect-square w-full overflow-hidden bg-[var(--black-03)]">
           {imageUrl && (
             <Image
               src={imageUrl}
@@ -96,32 +96,38 @@ export default function ProductCard({
             />
           )}
         </div>
-        <h3 className="text-sm font-medium text-gray-900">{name}</h3>
+        <div className="p-3 pb-0">
+          <h3 className="[font:var(--t-header-default-bold)] text-[var(--text-default)]">{name}</h3>
+
+          <div className="mt-1">
+            <Rating value={rating} reviewCount={reviewCount} />
+          </div>
+
+          <div className="mt-1 flex items-center gap-2">
+            <span className="[font:var(--t-action-s-bold)] text-[var(--text-default)]">{formatVND(price)}</span>
+            {originalPrice !== undefined && (
+              <span className="[font:var(--t-description-default-regular)] text-[var(--text-hint)] line-through">
+                {formatVND(originalPrice)}
+              </span>
+            )}
+            {discountPercent !== undefined && (
+              <span className="[font:var(--t-label-s-medium)] text-[var(--red-03)]">-{discountPercent}%</span>
+            )}
+          </div>
+        </div>
       </Link>
 
-      <div className="mt-1">
-        <Rating value={rating} reviewCount={reviewCount} />
+      <div className="p-3">
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          disabled={!inStock}
+          className="flex w-full items-center justify-center gap-2 rounded-md bg-[var(--color-primary)] py-2 [font:var(--t-action-s-bold)] text-white hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:bg-[var(--bg-disable)]"
+        >
+          <ShoppingCart size={16} />
+          {inStock ? "Add to Cart" : "Out of Stock"}
+        </button>
       </div>
-
-      <div className="mt-1 flex items-center gap-2">
-        <span className="text-sm font-semibold text-gray-900">{formatVND(price)}</span>
-        {originalPrice !== undefined && (
-          <span className="text-xs text-gray-400 line-through">{formatVND(originalPrice)}</span>
-        )}
-        {discountPercent !== undefined && (
-          <span className="text-xs font-medium text-red-500">-{discountPercent}%</span>
-        )}
-      </div>
-
-      <button
-        type="button"
-        onClick={handleAddToCart}
-        disabled={!inStock}
-        className="mt-3 flex w-full items-center justify-center gap-2 rounded-md bg-black py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-300"
-      >
-        <ShoppingCart size={16} />
-        {inStock ? "Add to Cart" : "Out of Stock"}
-      </button>
     </div>
   );
 }

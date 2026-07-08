@@ -16,7 +16,7 @@ export default function ContactForm() {
 
   if (submitted) {
     return (
-      <p className="rounded-md border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
+      <p className="rounded-md border border-[var(--border-default)] bg-[var(--bg-default)] p-4 [font:var(--t-body-default-regular)] text-[var(--text-default)]">
         Thanks, {name.trim()}! We&apos;ve received your message and will reply to {email.trim()}{" "}
         within 1 business day.
       </p>
@@ -26,7 +26,7 @@ export default function ContactForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="contact-name" className="mb-1 block text-xs font-medium text-gray-500">
+        <label htmlFor="contact-name" className="mb-1 block [font:var(--t-label-default-medium)] text-[var(--text-hint)]">
           Name
         </label>
         <input
@@ -35,11 +35,11 @@ export default function ContactForm() {
           required
           value={name}
           onChange={(event) => setName(event.target.value)}
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+          className="w-full rounded-md border border-[var(--border-default)] px-3 py-2 [font:var(--t-body-default-regular)] focus:border-[var(--color-primary)] focus:outline-none"
         />
       </div>
       <div>
-        <label htmlFor="contact-email" className="mb-1 block text-xs font-medium text-gray-500">
+        <label htmlFor="contact-email" className="mb-1 block [font:var(--t-label-default-medium)] text-[var(--text-hint)]">
           Email
         </label>
         <input
@@ -48,11 +48,11 @@ export default function ContactForm() {
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+          className="w-full rounded-md border border-[var(--border-default)] px-3 py-2 [font:var(--t-body-default-regular)] focus:border-[var(--color-primary)] focus:outline-none"
         />
       </div>
       <div>
-        <label htmlFor="contact-message" className="mb-1 block text-xs font-medium text-gray-500">
+        <label htmlFor="contact-message" className="mb-1 block [font:var(--t-label-default-medium)] text-[var(--text-hint)]">
           Message
         </label>
         <textarea
@@ -61,12 +61,12 @@ export default function ContactForm() {
           rows={5}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+          className="w-full rounded-md border border-[var(--border-default)] px-3 py-2 [font:var(--t-body-default-regular)] focus:border-[var(--color-primary)] focus:outline-none"
         />
       </div>
       <button
         type="submit"
-        className="rounded-md bg-black px-6 py-2.5 text-sm font-medium text-white hover:bg-gray-800"
+        className="rounded-md bg-[var(--color-primary)] px-6 py-2.5 [font:var(--t-action-s-bold)] text-white hover:bg-[var(--color-primary-hover)]"
       >
         Send Message
       </button>
