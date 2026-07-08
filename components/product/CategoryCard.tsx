@@ -5,26 +5,33 @@ export interface CategoryCardProps {
   slug: string;
   name: string;
   imageUrl?: string;
+  productCount?: number;
 }
 
-export default function CategoryCard({ slug, name, imageUrl }: CategoryCardProps) {
+export default function CategoryCard({ slug, name, imageUrl, productCount }: CategoryCardProps) {
   return (
     <Link
       href={`/category/${slug}`}
-      className="group relative block aspect-[4/3] overflow-hidden rounded-lg bg-gray-100"
+      className="group block overflow-hidden rounded-2xl bg-[var(--bg-surface)] shadow-[var(--shadow-light)] transition-transform duration-300 hover:-translate-y-1"
     >
-      {imageUrl && (
-        <Image
-          src={imageUrl}
-          alt={name}
-          fill
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-      <span className="absolute inset-x-0 bottom-0 p-4 text-lg font-semibold text-white">
-        {name}
-      </span>
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--black-03)]">
+        {imageUrl && (
+          <Image
+            src={imageUrl}
+            alt={name}
+            fill
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        )}
+      </div>
+      <div className="p-4">
+        <div className="[font:var(--t-header-default-bold)] text-[var(--text-default)]">{name}</div>
+        {productCount !== undefined && (
+          <div className="mt-0.5 [font:var(--t-description-default-regular)] text-[var(--text-hint)]">
+            {productCount} products
+          </div>
+        )}
+      </div>
     </Link>
   );
 }

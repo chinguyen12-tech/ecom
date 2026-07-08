@@ -53,7 +53,7 @@ export default function MegaMenu({ categories }: MegaMenuProps) {
           >
             <Link
               href={category.href}
-              className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-gray-700 hover:text-black"
+              className="flex items-center gap-1 px-3 py-2 [font:var(--t-label-default-medium)] text-[var(--text-default)] hover:text-[var(--color-primary)]"
               aria-expanded={hasGroups ? isOpen : undefined}
               onFocus={() => hasGroups && setOpenLabel(category.label)}
               onClick={() => setOpenLabel(null)}
@@ -68,10 +68,10 @@ export default function MegaMenu({ categories }: MegaMenuProps) {
             </Link>
 
             {hasGroups && isOpen && (
-              <div className="absolute left-0 top-full z-30 flex min-w-[480px] gap-8 rounded-b-lg border border-t-0 border-gray-200 bg-white p-6 shadow-lg">
+              <div className="absolute left-0 top-full z-30 flex min-w-[480px] gap-8 rounded-b-lg border border-t-0 border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-lg">
                 {category.groups!.map((group) => (
                   <div key={group.heading} className="min-w-[140px]">
-                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    <h3 className="mb-2 [font:var(--t-header-xs-semibold)] uppercase text-[var(--text-hint)]">
                       {group.heading}
                     </h3>
                     <ul className="space-y-2">
@@ -79,7 +79,7 @@ export default function MegaMenu({ categories }: MegaMenuProps) {
                         <li key={link.href}>
                           <Link
                             href={link.href}
-                            className="text-sm text-gray-700 hover:text-black"
+                            className="[font:var(--t-body-default-regular)] text-[var(--text-default)] hover:text-[var(--color-primary)]"
                             onClick={() => setOpenLabel(null)}
                           >
                             {link.label}

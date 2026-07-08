@@ -38,7 +38,7 @@ export default function InformationPageLayout({
 
       {/* Mobile / tablet: horizontal scrollable tabs */}
       <nav aria-label="Information pages" className="mt-6 -mx-4 overflow-x-auto px-4 lg:hidden">
-        <ul className="flex gap-2 border-b border-gray-200">
+        <ul className="flex gap-2 border-b border-[var(--border-default)]">
           {infoPages.map((page) => {
             const active = pathname === page.href;
             return (
@@ -46,10 +46,10 @@ export default function InformationPageLayout({
                 <Link
                   href={page.href}
                   aria-current={active ? "page" : undefined}
-                  className={`block whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${
+                  className={`block whitespace-nowrap border-b-2 px-3 py-2 [font:var(--t-label-default-medium)] ${
                     active
-                      ? "border-black text-black"
-                      : "border-transparent text-gray-500 hover:text-black"
+                      ? "border-[var(--color-primary)] text-[var(--color-primary)]"
+                      : "border-transparent text-[var(--text-hint)] hover:text-[var(--color-primary)]"
                   }`}
                 >
                   {page.label}
@@ -72,10 +72,10 @@ export default function InformationPageLayout({
                     <Link
                       href={page.href}
                       aria-current={active ? "page" : undefined}
-                      className={`block rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                      className={`block rounded-md px-3 py-2 [font:var(--t-label-default-medium)] transition-colors ${
                         active
-                          ? "bg-black text-white"
-                          : "text-gray-700 hover:bg-gray-100 hover:text-black"
+                          ? "bg-[var(--color-primary)] text-white"
+                          : "text-[var(--text-default)] hover:bg-[var(--bg-pressed)] hover:text-[var(--color-primary)]"
                       }`}
                     >
                       {page.label}
@@ -88,8 +88,8 @@ export default function InformationPageLayout({
         </aside>
 
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold text-gray-900">{title}</h1>
-          {description && <p className="mt-2 text-sm text-gray-500">{description}</p>}
+          <h1 className="[font:var(--t-headline-default-bold)] text-[var(--text-default)]">{title}</h1>
+          {description && <p className="mt-2 [font:var(--t-body-default-regular)] text-[var(--text-hint)]">{description}</p>}
           <div className="mt-8">{children}</div>
         </div>
       </div>

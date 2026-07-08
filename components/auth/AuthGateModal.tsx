@@ -7,8 +7,7 @@ import { AlertTriangle, X } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
-import { getProductById } from "@/lib/mockData";
-import { attemptLogin } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/client";
 
 function actionMessage(
   action: NonNullable<ReturnType<typeof useAuth>["pendingAction"]>
@@ -50,26 +49,40 @@ export default function AuthGateModal() {
     closeAuthModal();
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!email.trim() || !password.trim()) {
       setError("Enter your email and password.");
       return;
     }
 
-    const result = attemptLogin(email, password);
-    if (!result.ok) {
-      setError(result.error);
+    const supabase = createClient();
+    const { data, error: authError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    if (authError || !data.user) {
+      setError(authError?.message ?? "Invalid credentials.");
       return;
     }
 
-    login({ ...result.profile, email: email.trim() });
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("name,email,phone,address")
+      .eq("id", data.user.id)
+      .maybeSingle();
+
+    login(profile ?? { name: "", email: data.user.email ?? email.trim(), phone: "", address: "" });
 
     if (pendingAction?.type === "cart" || pendingAction?.type === "buyNow") {
       // Re-validate against current data rather than trusting the state captured
       // when the modal opened — the item may have sold out during login.
-      const fresh = getProductById(pendingAction.item.id);
-      if (fresh && !fresh.inStock) {
+      const { data: fresh } = await supabase
+        .from("products")
+        .select("in_stock")
+        .eq("id", pendingAction.item.id)
+        .maybeSingle();
+      if (fresh && !fresh.in_stock) {
         toggleItem(pendingAction.item);
         setSoldOutItemName(pendingAction.item.name);
         return;
@@ -92,23 +105,23 @@ export default function AuthGateModal() {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-xl">
+      <div className="w-full max-w-sm rounded-lg bg-[var(--bg-surface)] p-6 shadow-xl">
         {soldOutItemName ? (
           <div className="text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--orange-08)] text-[var(--orange-03)]">
               <AlertTriangle size={24} />
             </div>
-            <h2 className="mt-4 text-base font-semibold text-gray-900">
+            <h2 className="mt-4 [font:var(--t-header-default-bold)] text-[var(--text-default)]">
               {soldOutItemName} just sold out
             </h2>
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-2 [font:var(--t-body-default-regular)] text-[var(--text-hint)]">
               While you were signing in, this item sold out. We&apos;ve saved it to your
               wishlist so you&apos;re first to know if it&apos;s restocked.
             </p>
             <button
               type="button"
               onClick={handleClose}
-              className="mt-6 w-full rounded-md bg-black py-2.5 text-sm font-semibold text-white hover:bg-gray-800"
+              className="mt-6 w-full rounded-md bg-[var(--color-primary)] py-2.5 [font:var(--t-action-s-bold)] text-white hover:bg-[var(--color-primary-hover)]"
             >
               Got it
             </button>
@@ -118,7 +131,7 @@ export default function AuthGateModal() {
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 {pendingAction && pendingAction.type !== "review" && pendingAction.item.imageUrl && (
-                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md bg-gray-100">
+                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md bg-[var(--black-03)]">
                     <Image
                       src={pendingAction.item.imageUrl}
                       alt=""
@@ -127,7 +140,7 @@ export default function AuthGateModal() {
                     />
                   </div>
                 )}
-                <h2 className="text-sm font-semibold text-gray-900">
+                <h2 className="[font:var(--t-header-default-bold)] text-[var(--text-default)]">
                   {pendingAction ? actionMessage(pendingAction) : "Sign in to continue"}
                 </h2>
               </div>
@@ -135,7 +148,7 @@ export default function AuthGateModal() {
                 type="button"
                 onClick={handleClose}
                 aria-label="Close"
-                className="shrink-0 text-gray-400 hover:text-gray-600"
+                className="shrink-0 text-[var(--text-hint)] hover:text-[var(--text-secondary)]"
               >
                 <X size={20} />
               </button>
@@ -148,7 +161,7 @@ export default function AuthGateModal() {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="Email"
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+                  className="w-full rounded-md border border-[var(--border-default)] px-3 py-2 [font:var(--t-body-default-regular)] focus:border-[var(--color-primary)] focus:outline-none"
                 />
               </div>
               <div>
@@ -157,13 +170,13 @@ export default function AuthGateModal() {
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   placeholder="Password"
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none"
+                  className="w-full rounded-md border border-[var(--border-default)] px-3 py-2 [font:var(--t-body-default-regular)] focus:border-[var(--color-primary)] focus:outline-none"
                 />
               </div>
-              {error && <p className="text-xs text-red-500">{error}</p>}
+              {error && <p className="[font:var(--t-description-default-regular)] text-[var(--red-03)]">{error}</p>}
               <button
                 type="submit"
-                className="w-full rounded-md bg-black py-2.5 text-sm font-semibold text-white hover:bg-gray-800"
+                className="w-full rounded-md bg-[var(--color-primary)] py-2.5 [font:var(--t-action-s-bold)] text-white hover:bg-[var(--color-primary-hover)]"
               >
                 Sign in
               </button>

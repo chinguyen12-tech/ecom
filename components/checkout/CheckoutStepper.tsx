@@ -32,24 +32,24 @@ export default function CheckoutStepper({ steps = defaultSteps, activeStep }: Ch
               <span
                 aria-hidden="true"
                 className={`absolute left-1/2 top-4 h-0.5 w-full ${
-                  isCompleted ? "bg-black" : "bg-gray-200"
+                  isCompleted ? "bg-[var(--color-primary)]" : "bg-[var(--black-04)]"
                 }`}
               />
             )}
             <span
-              className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold transition-colors ${
+              className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full [font:var(--t-action-xs-bold)] transition-colors ${
                 isCompleted
-                  ? "bg-black text-white"
+                  ? "bg-[var(--color-primary)] text-white"
                   : isActive
-                    ? "border-2 border-black bg-white text-black"
-                    : "border-2 border-gray-300 bg-white text-gray-400"
+                    ? "border-2 border-[var(--color-primary)] bg-[var(--bg-surface)] text-[var(--color-primary)]"
+                    : "border-2 border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-hint)]"
               }`}
             >
               {isCompleted ? <Check size={16} /> : stepNumber}
             </span>
             <span
-              className={`mt-2 text-xs font-medium ${
-                isActive || isCompleted ? "text-gray-900" : "text-gray-400"
+              className={`mt-2 [font:var(--t-label-s-medium)] ${
+                isActive || isCompleted ? "text-[var(--text-default)]" : "text-[var(--text-hint)]"
               }`}
             >
               {step.label}

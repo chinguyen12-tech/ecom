@@ -12,9 +12,9 @@ export default function AboutPage() {
       title="About Us"
       description="Thoughtfully sourced products, delivered with care."
     >
-      <div className="space-y-10 text-sm leading-6 text-gray-700">
+      <div className="space-y-10 [font:var(--t-body-default-regular)] text-[var(--text-default)]">
         <section>
-          <h2 className="text-lg font-semibold text-gray-900">Our Story</h2>
+          <h2 className="[font:var(--t-header-m-bold)] text-[var(--text-default)]">Our Story</h2>
           <p className="mt-2">
             ShopNow started with a simple idea: shopping online should feel as trustworthy and
             personal as walking into your favorite neighborhood store. What began as a small
@@ -24,7 +24,7 @@ export default function AboutPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900">Our Mission</h2>
+          <h2 className="[font:var(--t-header-m-bold)] text-[var(--text-default)]">Our Mission</h2>
           <p className="mt-2">
             We work directly with makers and brands we&apos;d shop from ourselves, so every item on
             ShopNow meets a simple bar: quality you can feel, priced fairly, backed by a policy
@@ -33,7 +33,7 @@ export default function AboutPage() {
         </section>
 
         <section>
-          <h2 className="text-lg font-semibold text-gray-900">What We Value</h2>
+          <h2 className="[font:var(--t-header-m-bold)] text-[var(--text-default)]">What We Value</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>Transparent pricing with no surprise fees at checkout.</li>
             <li>A 30-day, no-hassle return and exchange policy.</li>

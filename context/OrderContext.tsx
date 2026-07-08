@@ -4,14 +4,16 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
 import { Loader2, Package, PackageCheck, Truck, type LucideIcon } from "lucide-react";
 import type { CartItem } from "./CartContext";
 import type { OrderTimelineEvent } from "@/components/checkout/OrderTimeline";
+import { useAuth } from "./AuthContext";
+import { fetchOrders, placeOrder } from "@/lib/actions/orders";
 
 export type OrderStatus = "placed" | "processing" | "shipped" | "delivered";
 export type PaymentMethod = "cod" | "credit-card" | "bank-transfer";
@@ -57,74 +59,70 @@ interface OrderContextValue {
     total: number;
     shipping: ShippingInfo;
     paymentMethod: PaymentMethod;
-  }) => Order;
+  }) => Promise<Order>;
 }
 
 const OrderContext = createContext<OrderContextValue | undefined>(undefined);
 
-const mockShipping: ShippingInfo = {
-  fullName: "Nguyen Van A",
-  phone: "0901234567",
-  address: "123 Le Loi",
-  city: "Ho Chi Minh City",
-};
+// Row shape from fetchOrders' `orders` + embedded `order_items` join.
+interface OrderRow {
+  id: string;
+  placed_at: string;
+  status: OrderStatus;
+  total: number;
+  shipping_full_name: string;
+  shipping_phone: string;
+  shipping_address: string;
+  shipping_city: string;
+  payment_method: PaymentMethod;
+  order_items: {
+    product_id: string;
+    name: string;
+    price: number;
+    image_url: string | null;
+    quantity: number;
+  }[];
+}
 
-// Seed data stands in for a real orders API, so My Orders / Order Detail have something to render.
-const initialOrders: Order[] = [
-  {
-    id: "1001",
-    date: "2026-06-28",
-    placedAt: "2026-06-28T00:00:00.000Z",
-    status: "shipped",
-    items: [
-      { id: "7", name: "Mechanical Keyboard", price: 2190000, quantity: 1 },
-      { id: "9", name: "Skincare Serum Set", price: 690000, quantity: 2 },
-    ],
-    total: 2190000 + 690000 * 2,
-    shipping: mockShipping,
-    paymentMethod: "credit-card",
-  },
-  {
-    id: "1000",
-    date: "2026-05-14",
-    placedAt: "2026-05-14T00:00:00.000Z",
-    status: "delivered",
-    items: [{ id: "1", name: "Classic White Sneakers", price: 1590000, quantity: 1 }],
-    total: 1590000,
-    shipping: mockShipping,
-    paymentMethod: "cod",
-  },
-  {
-    id: "0999",
-    date: "2026-04-02",
-    placedAt: "2026-04-02T00:00:00.000Z",
-    status: "delivered",
-    items: [{ id: "10", name: "Leather Watch", price: 4500000, quantity: 1 }],
-    total: 4500000,
-    shipping: mockShipping,
-    paymentMethod: "bank-transfer",
-  },
-  {
-    id: "0998",
-    date: "2026-03-10",
-    placedAt: "2026-03-10T00:00:00.000Z",
-    status: "delivered",
-    items: [{ id: "7", name: "Mechanical Keyboard", price: 2190000, quantity: 1 }],
-    total: 2190000,
-    shipping: mockShipping,
-    paymentMethod: "credit-card",
-  },
-];
+function mapOrderRow(row: OrderRow): Order {
+  return {
+    id: row.id,
+    date: row.placed_at.slice(0, 10),
+    placedAt: row.placed_at,
+    status: row.status,
+    items: row.order_items.map((item) => ({
+      id: item.product_id,
+      name: item.name,
+      price: item.price,
+      quantity: item.quantity,
+      imageUrl: item.image_url ?? undefined,
+    })),
+    total: row.total,
+    shipping: {
+      fullName: row.shipping_full_name,
+      phone: row.shipping_phone,
+      address: row.shipping_address,
+      city: row.shipping_city,
+    },
+    paymentMethod: row.payment_method,
+  };
+}
 
 export function OrderProvider({ children }: { children: ReactNode }) {
-  const [orders, setOrders] = useState<Order[]>(initialOrders);
+  const { isLoggedIn } = useAuth();
+  const [orders, setOrders] = useState<Order[]>([]);
 
-  // A monotonic counter, not derived from `orders` state, so id generation stays
-  // synchronous and pure: it increments exactly once per addOrder() call, immune
-  // to React re-invoking the setOrders updater (e.g. under Strict Mode).
-  const nextOrderNumberRef = useRef(
-    initialOrders.reduce((max, order) => Math.max(max, Number(order.id) || 0), 1000)
-  );
+  useEffect(() => {
+    async function hydrate() {
+      if (!isLoggedIn) {
+        setOrders([]);
+        return;
+      }
+      const rows = await fetchOrders();
+      setOrders((rows as OrderRow[]).map(mapOrderRow));
+    }
+    hydrate();
+  }, [isLoggedIn]);
 
   const getOrderById = useCallback(
     (id: string) => orders.find((order) => order.id === id),
@@ -143,18 +141,11 @@ export function OrderProvider({ children }: { children: ReactNode }) {
     [orders]
   );
 
-  const addOrder = useCallback<OrderContextValue["addOrder"]>((input) => {
-    nextOrderNumberRef.current += 1;
-    const now = new Date();
-
-    const created: Order = {
-      id: String(nextOrderNumberRef.current),
-      date: now.toISOString().slice(0, 10),
-      placedAt: now.toISOString(),
-      status: "placed",
-      ...input,
-    };
-
+  // Unlike Cart/Wishlist, this can't be optimistic — the order id is
+  // server-generated and checkout needs it before rendering the confirmation
+  // step, so this is the one context method that became async.
+  const addOrder = useCallback<OrderContextValue["addOrder"]>(async (input) => {
+    const created = await placeOrder(input);
     setOrders((prev) => [created, ...prev]);
     return created;
   }, []);

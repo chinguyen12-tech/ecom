@@ -11,8 +11,8 @@ import { formatVND } from "@/lib/format";
 type Step = 1 | 2 | 3 | 4;
 
 const inputClass =
-  "rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-black focus:outline-none";
-const errorClass = "mt-1 text-xs text-red-500";
+  "rounded-md border border-[var(--border-default)] px-3 py-2 [font:var(--t-body-default-regular)] focus:border-[var(--color-primary)] focus:outline-none";
+const errorClass = "mt-1 [font:var(--t-description-xs-regular)] text-[var(--red-03)]";
 
 const emptyShipping: ShippingInfo = { fullName: "", phone: "", address: "", city: "" };
 
@@ -99,7 +99,7 @@ export default function CheckoutPage() {
     return Object.keys(errors).length === 0;
   }
 
-  function handlePaymentSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handlePaymentSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (hasPlacedOrderRef.current) return;
     if (!validatePayment()) return;
@@ -107,7 +107,7 @@ export default function CheckoutPage() {
     hasPlacedOrderRef.current = true;
     setIsPlacingOrder(true);
 
-    const order = addOrder({ items, total: subtotal, shipping, paymentMethod });
+    const order = await addOrder({ items, total: subtotal, shipping, paymentMethod });
     setConfirmedOrderId(order.id);
     setConfirmedTotal(order.total);
     clearCart();
@@ -116,15 +116,15 @@ export default function CheckoutPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="mb-8 text-2xl font-semibold">Checkout</h1>
+      <h1 className="mb-8 [font:var(--t-headline-default-bold)]">Checkout</h1>
       <CheckoutStepper activeStep={activeStep} />
 
       <div className="mt-10">
         {activeStep === 1 && (
           <section>
-            <h2 className="mb-4 text-lg font-semibold">Review Your Cart</h2>
+            <h2 className="mb-4 [font:var(--t-header-m-bold)]">Review Your Cart</h2>
             {items.length === 0 ? (
-              <p className="text-sm text-gray-500">
+              <p className="[font:var(--t-body-default-regular)] text-[var(--text-hint)]">
                 Your cart is empty.{" "}
                 <Link href="/products" className="underline">
                   Continue shopping
@@ -133,24 +133,24 @@ export default function CheckoutPage() {
               </p>
             ) : (
               <>
-                <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200">
+                <ul className="divide-y divide-[var(--border-default)] rounded-lg border border-[var(--border-default)]">
                   {items.map((item) => (
-                    <li key={item.id} className="flex items-center justify-between p-4 text-sm">
+                    <li key={item.id} className="flex items-center justify-between p-4 [font:var(--t-body-default-regular)]">
                       <span>
-                        {item.name} <span className="text-gray-400">x{item.quantity}</span>
+                        {item.name} <span className="text-[var(--text-hint)]">x{item.quantity}</span>
                       </span>
-                      <span className="font-medium">{formatVND(item.price * item.quantity)}</span>
+                      <span className="[font:var(--t-action-s-bold)]">{formatVND(item.price * item.quantity)}</span>
                     </li>
                   ))}
                 </ul>
-                <div className="mt-4 flex items-center justify-between text-base font-semibold">
+                <div className="mt-4 flex items-center justify-between [font:var(--t-headline-default-bold)]">
                   <span>Subtotal</span>
                   <span>{formatVND(subtotal)}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveStep(2)}
-                  className="mt-6 w-full rounded-md bg-black py-3 text-sm font-semibold text-white hover:bg-gray-800"
+                  className="mt-6 w-full rounded-md bg-[var(--color-primary)] py-3 [font:var(--t-action-default-bold)] text-white hover:bg-[var(--color-primary-hover)]"
                 >
                   Proceed to Shipping
                 </button>
@@ -161,7 +161,7 @@ export default function CheckoutPage() {
 
         {activeStep === 2 && (
           <section>
-            <h2 className="mb-4 text-lg font-semibold">Shipping Information</h2>
+            <h2 className="mb-4 [font:var(--t-header-m-bold)]">Shipping Information</h2>
             <form onSubmit={handleShippingSubmit} noValidate className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
@@ -169,7 +169,7 @@ export default function CheckoutPage() {
                     placeholder="Full Name"
                     value={shipping.fullName}
                     onChange={(event) => updateShippingField("fullName", event.target.value)}
-                    className={`w-full ${inputClass} ${shippingErrors.fullName ? "border-red-400" : ""}`}
+                    className={`w-full ${inputClass} ${shippingErrors.fullName ? "border-[var(--red-03)]" : ""}`}
                   />
                   {shippingErrors.fullName && <p className={errorClass}>{shippingErrors.fullName}</p>}
                 </div>
@@ -178,7 +178,7 @@ export default function CheckoutPage() {
                     placeholder="Phone Number"
                     value={shipping.phone}
                     onChange={(event) => updateShippingField("phone", event.target.value)}
-                    className={`w-full ${inputClass} ${shippingErrors.phone ? "border-red-400" : ""}`}
+                    className={`w-full ${inputClass} ${shippingErrors.phone ? "border-[var(--red-03)]" : ""}`}
                   />
                   {shippingErrors.phone && <p className={errorClass}>{shippingErrors.phone}</p>}
                 </div>
@@ -188,7 +188,7 @@ export default function CheckoutPage() {
                   placeholder="Street Address"
                   value={shipping.address}
                   onChange={(event) => updateShippingField("address", event.target.value)}
-                  className={`w-full ${inputClass} ${shippingErrors.address ? "border-red-400" : ""}`}
+                  className={`w-full ${inputClass} ${shippingErrors.address ? "border-[var(--red-03)]" : ""}`}
                 />
                 {shippingErrors.address && <p className={errorClass}>{shippingErrors.address}</p>}
               </div>
@@ -197,7 +197,7 @@ export default function CheckoutPage() {
                   placeholder="City"
                   value={shipping.city}
                   onChange={(event) => updateShippingField("city", event.target.value)}
-                  className={`w-full ${inputClass} ${shippingErrors.city ? "border-red-400" : ""}`}
+                  className={`w-full ${inputClass} ${shippingErrors.city ? "border-[var(--red-03)]" : ""}`}
                 />
                 {shippingErrors.city && <p className={errorClass}>{shippingErrors.city}</p>}
               </div>
@@ -205,13 +205,13 @@ export default function CheckoutPage() {
                 <button
                   type="button"
                   onClick={() => setActiveStep(1)}
-                  className="flex-1 rounded-md border border-gray-300 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                  className="flex-1 rounded-md border border-[var(--border-default)] py-3 [font:var(--t-action-default-bold)] text-[var(--text-default)] hover:bg-[var(--bg-pressed)]"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 rounded-md bg-black py-3 text-sm font-semibold text-white hover:bg-gray-800"
+                  className="flex-1 rounded-md bg-[var(--color-primary)] py-3 [font:var(--t-action-default-bold)] text-white hover:bg-[var(--color-primary-hover)]"
                 >
                   Continue to Payment
                 </button>
@@ -222,16 +222,16 @@ export default function CheckoutPage() {
 
         {activeStep === 3 && (
           <section>
-            <h2 className="mb-4 text-lg font-semibold">Payment Details</h2>
+            <h2 className="mb-4 [font:var(--t-header-m-bold)]">Payment Details</h2>
             <form onSubmit={handlePaymentSubmit} noValidate className="space-y-4">
               <div className="space-y-2">
                 {paymentOptions.map((option) => (
                   <label
                     key={option.id}
-                    className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 text-sm ${
+                    className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 ${
                       paymentMethod === option.id
-                        ? "border-black bg-gray-50"
-                        : "border-gray-200 hover:bg-gray-50"
+                        ? "border-[var(--color-primary)] bg-[var(--bg-default)]"
+                        : "border-[var(--border-default)] hover:bg-[var(--bg-pressed)]"
                     }`}
                   >
                     <input
@@ -242,21 +242,21 @@ export default function CheckoutPage() {
                       onChange={() => setPaymentMethod(option.id)}
                     />
                     <span>
-                      <span className="block font-medium text-gray-900">{option.label}</span>
-                      <span className="block text-xs text-gray-500">{option.description}</span>
+                      <span className="block [font:var(--t-label-default-medium)] text-[var(--text-default)]">{option.label}</span>
+                      <span className="block [font:var(--t-description-default-regular)] text-[var(--text-hint)]">{option.description}</span>
                     </span>
                   </label>
                 ))}
               </div>
 
               {paymentMethod === "credit-card" && (
-                <div className="space-y-4 rounded-md border border-gray-200 p-4">
+                <div className="space-y-4 rounded-md border border-[var(--border-default)] p-4">
                   <div>
                     <input
                       placeholder="Name on Card"
                       value={card.cardName}
                       onChange={(event) => updateCardField("cardName", event.target.value)}
-                      className={`w-full ${inputClass} ${cardErrors.cardName ? "border-red-400" : ""}`}
+                      className={`w-full ${inputClass} ${cardErrors.cardName ? "border-[var(--red-03)]" : ""}`}
                     />
                     {cardErrors.cardName && <p className={errorClass}>{cardErrors.cardName}</p>}
                   </div>
@@ -266,7 +266,7 @@ export default function CheckoutPage() {
                       inputMode="numeric"
                       value={card.cardNumber}
                       onChange={(event) => updateCardField("cardNumber", event.target.value)}
-                      className={`w-full ${inputClass} ${cardErrors.cardNumber ? "border-red-400" : ""}`}
+                      className={`w-full ${inputClass} ${cardErrors.cardNumber ? "border-[var(--red-03)]" : ""}`}
                     />
                     {cardErrors.cardNumber && <p className={errorClass}>{cardErrors.cardNumber}</p>}
                   </div>
@@ -276,7 +276,7 @@ export default function CheckoutPage() {
                         placeholder="MM/YY"
                         value={card.expiry}
                         onChange={(event) => updateCardField("expiry", event.target.value)}
-                        className={`w-full ${inputClass} ${cardErrors.expiry ? "border-red-400" : ""}`}
+                        className={`w-full ${inputClass} ${cardErrors.expiry ? "border-[var(--red-03)]" : ""}`}
                       />
                       {cardErrors.expiry && <p className={errorClass}>{cardErrors.expiry}</p>}
                     </div>
@@ -286,7 +286,7 @@ export default function CheckoutPage() {
                         inputMode="numeric"
                         value={card.cvv}
                         onChange={(event) => updateCardField("cvv", event.target.value)}
-                        className={`w-full ${inputClass} ${cardErrors.cvv ? "border-red-400" : ""}`}
+                        className={`w-full ${inputClass} ${cardErrors.cvv ? "border-[var(--red-03)]" : ""}`}
                       />
                       {cardErrors.cvv && <p className={errorClass}>{cardErrors.cvv}</p>}
                     </div>
@@ -295,13 +295,13 @@ export default function CheckoutPage() {
               )}
 
               {paymentMethod === "bank-transfer" && (
-                <p className="rounded-md border border-gray-200 bg-gray-50 p-4 text-xs text-gray-600">
+                <p className="rounded-md border border-[var(--border-default)] bg-[var(--bg-default)] p-4 [font:var(--t-description-default-regular)] text-[var(--text-secondary)]">
                   Transfer the order total to Account 0123 4567 890 (ShopNow Bank). Your order will
                   ship once payment is confirmed.
                 </p>
               )}
 
-              <div className="flex items-center justify-between border-t border-gray-200 pt-4 text-base font-semibold">
+              <div className="flex items-center justify-between border-t border-[var(--border-default)] pt-4 [font:var(--t-headline-default-bold)]">
                 <span>Total</span>
                 <span>{formatVND(subtotal)}</span>
               </div>
@@ -310,14 +310,14 @@ export default function CheckoutPage() {
                   type="button"
                   onClick={() => setActiveStep(2)}
                   disabled={isPlacingOrder}
-                  className="flex-1 rounded-md border border-gray-300 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex-1 rounded-md border border-[var(--border-default)] py-3 [font:var(--t-action-default-bold)] text-[var(--text-default)] hover:bg-[var(--bg-pressed)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
                   disabled={isPlacingOrder}
-                  className="flex-1 rounded-md bg-black py-3 text-sm font-semibold text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:bg-gray-400"
+                  className="flex-1 rounded-md bg-[var(--color-primary)] py-3 [font:var(--t-action-default-bold)] text-white hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:bg-[var(--bg-disable)]"
                 >
                   {isPlacingOrder ? "Placing Order..." : "Place Order"}
                 </button>
@@ -328,24 +328,24 @@ export default function CheckoutPage() {
 
         {activeStep === 4 && (
           <section className="flex flex-col items-center py-10 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-600">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--green-08)] text-[var(--green-03)]">
               <CheckCircle2 size={32} />
             </div>
-            <h2 className="mt-4 text-xl font-semibold">Order Confirmed!</h2>
-            <p className="mt-2 text-sm text-gray-500">
+            <h2 className="mt-4 [font:var(--t-headline-default-bold)]">Order Confirmed!</h2>
+            <p className="mt-2 [font:var(--t-body-default-regular)] text-[var(--text-hint)]">
               Thank you for your purchase. Order #{confirmedOrderId} totaling{" "}
               {formatVND(confirmedTotal)} has been placed.
             </p>
             <div className="mt-6 flex gap-3">
               <Link
                 href={confirmedOrderId ? `/profile/orders/${confirmedOrderId}` : "/profile/orders"}
-                className="rounded-md bg-black px-6 py-3 text-sm font-semibold text-white hover:bg-gray-800"
+                className="rounded-md bg-[var(--color-primary)] px-6 py-3 [font:var(--t-action-default-bold)] text-white hover:bg-[var(--color-primary-hover)]"
               >
                 View My Orders
               </Link>
               <Link
                 href="/products"
-                className="rounded-md border border-gray-300 px-6 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-md border border-[var(--border-default)] px-6 py-3 [font:var(--t-action-default-bold)] text-[var(--text-default)] hover:bg-[var(--bg-pressed)]"
               >
                 Continue Shopping
               </Link>

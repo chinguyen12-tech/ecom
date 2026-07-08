@@ -1,6 +1,16 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { createClient } from "@/lib/supabase/client";
 
 export interface UserProfile {
   name: string;
@@ -40,17 +50,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
+  const supabaseRef = useRef(createClient());
 
+  // Hydrates `user` from the real Supabase session on mount, and keeps it in
+  // sync across tabs / token refresh / sign-out via onAuthStateChange. This
+  // replaces the old "always logged out on load" mock behavior.
+  useEffect(() => {
+    const supabase = supabaseRef.current;
+
+    async function hydrateProfile(userId: string, fallbackEmail: string) {
+      const { data } = await supabase
+        .from("profiles")
+        .select("name,email,phone,address")
+        .eq("id", userId)
+        .maybeSingle();
+      setUser(data ?? { name: "", email: fallbackEmail, phone: "", address: "" });
+    }
+
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) hydrateProfile(data.user.id, data.user.email ?? "");
+    });
+
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        hydrateProfile(session.user.id, session.user.email ?? "");
+      } else {
+        setUser(null);
+      }
+    });
+
+    return () => subscription.subscription.unsubscribe();
+  }, []);
+
+  // Called by the login/register forms right after a successful Supabase
+  // auth call, so the UI updates immediately instead of waiting for the
+  // onAuthStateChange round-trip.
   const login = useCallback((profile: UserProfile) => {
     setUser(profile);
   }, []);
 
   const logout = useCallback(() => {
     setUser(null);
+    supabaseRef.current.auth.signOut();
   }, []);
 
   const updateProfile = useCallback((updates: Partial<UserProfile>) => {
     setUser((prev) => (prev ? { ...prev, ...updates } : prev));
+    supabaseRef.current.auth.getUser().then(({ data }) => {
+      if (!data.user) return;
+      supabaseRef.current.from("profiles").update(updates).eq("id", data.user.id);
+    });
   }, []);
 
   // requestAuth is called by any "must be logged in" action (Add to Cart, favorite,

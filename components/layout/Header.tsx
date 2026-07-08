@@ -38,9 +38,12 @@ export default function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-gray-200 bg-white">
+    <header className="sticky top-0 z-40 w-full border-b border-[var(--border-default)] bg-[var(--bg-surface)]">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
-        <Link href="/" className="shrink-0 text-lg font-bold tracking-tight">
+        <Link
+          href="/"
+          className="shrink-0 [font:var(--t-headline-default-bold)] tracking-[-0.02em] text-[var(--color-primary)]"
+        >
           ShopNow
         </Link>
 
@@ -53,12 +56,12 @@ export default function Header() {
 
           <Link
             href="/wishlist"
-            className="relative shrink-0 text-gray-700 hover:text-black"
+            className="relative shrink-0 text-[var(--text-default)] hover:text-[var(--color-primary)]"
             aria-label="Open wishlist"
           >
             <Heart size={22} />
             {wishlistItems.length > 0 && (
-              <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-black text-xs text-white">
+              <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--color-primary)] [font:var(--t-action-xxs-bold)] text-white">
                 {wishlistItems.length}
               </span>
             )}
@@ -66,13 +69,13 @@ export default function Header() {
 
           <button
             type="button"
-            className="relative shrink-0 text-gray-700 hover:text-black"
+            className="relative shrink-0 text-[var(--text-default)] hover:text-[var(--color-primary)]"
             aria-label="Open cart"
             onClick={openCart}
           >
             <ShoppingCart size={24} />
             {itemCount > 0 && (
-              <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-black text-xs text-white">
+              <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--color-primary)] [font:var(--t-action-xxs-bold)] text-white">
                 {itemCount}
               </span>
             )}
@@ -84,7 +87,7 @@ export default function Header() {
                 type="button"
                 onClick={() => setIsProfileMenuOpen((open) => !open)}
                 aria-expanded={isProfileMenuOpen}
-                className="flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-black"
+                className="flex items-center gap-1 [font:var(--t-label-default-medium)] text-[var(--text-default)] hover:text-[var(--color-primary)]"
               >
                 <User size={22} />
                 <span className="hidden lg:inline">{user.name}</span>
@@ -95,25 +98,25 @@ export default function Header() {
               </button>
 
               {isProfileMenuOpen && (
-                <div className="absolute right-0 top-full z-30 mt-2 w-48 rounded-md border border-gray-200 bg-white py-1 shadow-lg">
+                <div className="absolute right-0 top-full z-30 mt-2 w-48 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] py-1 shadow-lg">
                   <Link
                     href="/profile"
                     onClick={() => setIsProfileMenuOpen(false)}
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                    className="block px-4 py-2 [font:var(--t-body-default-regular)] text-[var(--text-default)] hover:bg-[var(--bg-pressed)]"
                   >
-                    My Profile
+                    My Account
                   </Link>
                   <Link
                     href="/profile/orders"
                     onClick={() => setIsProfileMenuOpen(false)}
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                    className="block px-4 py-2 [font:var(--t-body-default-regular)] text-[var(--text-default)] hover:bg-[var(--bg-pressed)]"
                   >
                     My Orders
                   </Link>
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-red-500 hover:bg-gray-50"
+                    className="flex w-full items-center gap-2 px-4 py-2 text-left [font:var(--t-body-default-regular)] text-[var(--red-03)] hover:bg-[var(--bg-pressed)]"
                   >
                     <LogOut size={14} />
                     Logout
@@ -124,7 +127,7 @@ export default function Header() {
           ) : (
             <Link
               href="/auth/login"
-              className="flex shrink-0 items-center gap-1 text-sm font-medium text-gray-700 hover:text-black"
+              className="flex shrink-0 items-center gap-1 [font:var(--t-label-default-medium)] text-[var(--text-default)] hover:text-[var(--color-primary)]"
             >
               <User size={22} />
               <span className="hidden lg:inline">Login</span>
